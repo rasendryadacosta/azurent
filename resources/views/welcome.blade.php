@@ -1,14 +1,10 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ config('app.name') }}</title>
-</head>
-<body>
-    <main>
-        <h1>Azurent</h1>
-        <p>Platform persewaan alat multimedia berbasis web.</p>
-    </main>
-</body>
-</html>
+@extends('layouts.app')
+
+@section('title', 'Beranda')
+
+@section('content')
+    <section class="plain-panel" aria-labelledby="heading">
+        <h1 id="heading">Sewa alat multimedia</h1>
+        <p>Kamera, lensa, audio, dan perlengkapan produksi.</p>
+    </section>
+@endsection
