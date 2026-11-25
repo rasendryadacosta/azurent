@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    // Cek data dari form login dan masuk kalau email serta kata sandinya cocok.
     public function login(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -28,6 +29,7 @@ class AuthController extends Controller
 
         $email = Str::lower($data['email']);
 
+        // Cari akun tanpa membedakan huruf besar dan kecil pada email, lalu cek kata sandinya.
         $authenticated = Auth::attempt([
             'password' => $data['password'],
             fn (Builder $query) => $query->whereRaw('LOWER(email) = ?', [$email]),
@@ -39,11 +41,13 @@ class AuthController extends Controller
             ]);
         }
 
+        // Buat ulang ID sesi setelah masuk dan lanjut ke halaman yang tadi dituju.
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));
     }
 
+    // Proses pendaftaran publik dan langsung masuk sebagai Penyewa.
     public function register(Request $request): RedirectResponse
     {
         $data = $request->validate([
@@ -55,6 +59,7 @@ class AuthController extends Controller
                 'string',
                 'min:8',
                 'confirmed',
+                // Cek panjang dalam byte dan tolak karakter null supaya kata sandi bisa diproses bcrypt.
                 function (string $attribute, string $value, Closure $fail): void {
                     if (strlen($value) > 72 || str_contains($value, "\0")) {
                         $fail('Kata sandi maksimal 72 byte dan harus berisi karakter yang valid.');
@@ -72,11 +77,14 @@ class AuthController extends Controller
 
         $email = Str::lower($data['email']);
 
+        // Cegah email dobel walaupun huruf besar dan kecilnya berbeda.
         if (User::query()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
             throw ValidationException::withMessages(['email' => 'Email ini sudah terdaftar.']);
         }
 
+        // Ambil role Penyewa dari database untuk setiap akun yang mendaftar lewat form publik.
         $role = Role::query()->where('name', Role::PENYEWA)->firstOrFail();
+        // Isi data akun. Model User otomatis mengubah kata sandi menjadi hash.
         $user = new User([
             'name' => $data['name'],
             'email' => $email,
@@ -84,12 +92,14 @@ class AuthController extends Controller
         ]);
         $user->role()->associate($role);
 
+        // Tangani email dobel kalau dua permintaan daftar masuk hampir bersamaan.
         try {
             $user->save();
         } catch (UniqueConstraintViolationException) {
             throw ValidationException::withMessages(['email' => 'Email ini sudah terdaftar.']);
         }
 
+        // Masukkan akun baru, perbarui ID sesi, dan bersihkan tujuan login yang lama.
         Auth::login($user);
         $request->session()->regenerate();
         $request->session()->forget('url.intended');
@@ -97,6 +107,7 @@ class AuthController extends Controller
         return redirect()->route('penyewa.dashboard');
     }
 
+    // Arahkan pengguna ke dashboard sesuai role yang tersimpan di database.
     public function dashboard(Request $request): RedirectResponse
     {
         return match ($request->user()->role?->name) {
@@ -106,6 +117,7 @@ class AuthController extends Controller
         };
     }
 
+    // Akhiri sesi login dan buat ulang token CSRF sebelum kembali ke beranda.
     public function logout(Request $request): RedirectResponse
     {
         Auth::logout();

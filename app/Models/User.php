@@ -35,11 +35,13 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    // Ambil role akun lewat kolom role_id di tabel users.
     public function role(): BelongsTo
     {
         return $this->belongsTo(Role::class);
     }
 
+    // Cocokkan role akun dengan role yang dibutuhkan halaman.
     public function hasRole(string $role): bool
     {
         return $this->role?->name === $role;

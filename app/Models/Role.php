@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Role extends Model
 {
+    // Nama role ini dipakai di route dan seeder supaya nilainya konsisten.
     public const ADMIN = 'admin';
 
     public const PENYEWA = 'penyewa';
@@ -15,6 +16,7 @@ class Role extends Model
 
     protected $fillable = ['name'];
 
+    // Satu role bisa dipakai oleh banyak akun.
     public function users(): HasMany
     {
         return $this->hasMany(User::class);

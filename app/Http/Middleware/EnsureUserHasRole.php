@@ -8,6 +8,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserHasRole
 {
+    // Cek role sebelum halaman diproses. Kalau role tidak sesuai, kembalikan 403.
     public function handle(Request $request, Closure $next, string $role): Response
     {
         abort_unless($request->user()?->hasRole($role), 403);

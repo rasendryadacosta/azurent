@@ -7,9 +7,11 @@
         <h1 id="heading">Daftar</h1>
         <p>Buat akun Penyewa Azurent.</p>
 
+        {{-- Form ini mengirim data pendaftaran akun Penyewa. --}}
         <form method="POST" action="{{ route('register.store') }}" class="account-form">
             @csrf
 
+            {{-- Nama dan email tetap terisi kalau validasi gagal. --}}
             <div class="field">
                 <label for="name">Nama lengkap</label>
                 <input id="name" name="name" type="text" autocomplete="name"
@@ -30,6 +32,7 @@
                 @enderror
             </div>
 
+            {{-- Petunjuk dan kesalahan kata sandi ditampilkan di bawah kolom. --}}
             <div class="field">
                 <label for="password">Kata sandi</label>
                 <input id="password" name="password" type="password" autocomplete="new-password" required
@@ -41,6 +44,7 @@
                 @enderror
             </div>
 
+            {{-- Kolom ini dipakai untuk mengecek ulang kata sandi. --}}
             <div class="field">
                 <label for="password_confirmation">Ulangi kata sandi</label>
                 <input id="password_confirmation" name="password_confirmation" type="password"

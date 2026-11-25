@@ -9,12 +9,15 @@ use RuntimeException;
 
 class DemoUserSeeder extends Seeder
 {
+    // Buat satu akun Admin dan dua akun Penyewa untuk demo.
     public function run(): void
     {
+        // Batasi akun demo untuk pengembangan lokal dan pengujian.
         if (! app()->environment('local', 'testing')) {
             throw new RuntimeException('Akun demo hanya boleh dibuat untuk pengembangan atau pengujian.');
         }
 
+        // Pastikan kedua role tersedia sebelum akun demo dibuat.
         $this->call(RoleSeeder::class);
 
         $roles = Role::query()->pluck('id', 'name');
@@ -27,6 +30,7 @@ class DemoUserSeeder extends Seeder
         foreach ($accounts as [$name, $email, $role]) {
             $user = User::query()->firstOrNew(['email' => $email]);
 
+            // Lewati email yang sudah ada supaya data akun lama tetap aman.
             if ($user->exists) {
                 continue;
             }

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 class RoleSeeder extends Seeder
 {
+    // Isi role Admin dan Penyewa dengan melewati role yang sudah ada.
     public function run(): void
     {
         DB::table('roles')->insertOrIgnore([

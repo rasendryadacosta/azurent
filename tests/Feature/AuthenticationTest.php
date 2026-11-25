@@ -11,10 +11,12 @@ use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
+    // Siapkan database pengujian agar setiap tes mulai dari kondisi yang bersih.
     use RefreshDatabase;
 
     private const PASSWORD = 'SewaAlat-123';
 
+    // Cek akun publik tetap menjadi Penyewa walaupun form mengirim role Admin.
     public function test_public_registration_assigns_penyewa_and_hashes_password(): void
     {
         $this->seed(RoleSeeder::class);
@@ -37,6 +39,7 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    // Pastikan akun baru gagal dibuat kalau konfirmasi kata sandi berbeda.
     public function test_registration_requires_matching_password_confirmation(): void
     {
         $this->seed(RoleSeeder::class);
@@ -52,6 +55,7 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    // Cek login berhasil dan Penyewa diarahkan ke dashboardnya.
     public function test_user_can_log_in_with_the_correct_password(): void
     {
         $user = User::factory()->create(['password' => self::PASSWORD]);
@@ -65,6 +69,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('dashboard'))->assertRedirect(route('penyewa.dashboard'));
     }
 
+    // Pastikan percobaan masuk dengan kata sandi salah ditolak.
     public function test_login_rejects_an_incorrect_password(): void
     {
         $user = User::factory()->create(['password' => self::PASSWORD]);
@@ -77,12 +82,14 @@ class AuthenticationTest extends TestCase
         $this->assertGuest();
     }
 
+    // Cek kedua dashboard mengarahkan Guest ke login.
     public function test_guest_is_redirected_to_login_from_both_dashboards(): void
     {
         $this->get(route('penyewa.dashboard'))->assertRedirect(route('login'));
         $this->get(route('admin.dashboard'))->assertRedirect(route('login'));
     }
 
+    // Pastikan Penyewa bisa masuk dashboardnya dan mendapat 403 di dashboard Admin.
     public function test_penyewa_can_only_access_the_penyewa_dashboard(): void
     {
         $this->actingAs(User::factory()->create());
@@ -91,6 +98,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('admin.dashboard'))->assertForbidden();
     }
 
+    // Pastikan Admin bisa masuk dashboardnya dan mendapat 403 di dashboard Penyewa.
     public function test_admin_can_only_access_the_admin_dashboard(): void
     {
         $this->seed(RoleSeeder::class);
@@ -103,6 +111,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('penyewa.dashboard'))->assertForbidden();
     }
 
+    // Cek logout hanya melalui POST dan sesi login berakhir.
     public function test_logout_requires_post_and_ends_the_authenticated_session(): void
     {
         $this->actingAs(User::factory()->create());
@@ -114,6 +123,7 @@ class AuthenticationTest extends TestCase
         $this->get(route('penyewa.dashboard'))->assertRedirect(route('login'));
     }
 
+    // Jalankan seeder dua kali untuk memastikan role tidak dobel.
     public function test_role_seeder_is_idempotent(): void
     {
         $this->seed(RoleSeeder::class);
